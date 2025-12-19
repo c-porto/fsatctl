@@ -1,6 +1,6 @@
 #include <fcntl.h>
-#include <include/arg_parser.h>
-#include <include/service.h>
+#include <fsatctl/arg_parser.h>
+#include <fsatctl/service.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/un.h>
