@@ -1,7 +1,8 @@
 #include <fsatctl/arg_parser.h>
 
-#include <utils/cli/arg_handler.hpp>
-#include <utils/log/log.hpp>
+#include <fsatutils/cli/arg_handler.hpp>
+#include <fsatutils/zmq/client.hpp>
+#include <fsatutils/log/log.hpp>
 #include <version.hpp>
 
 using namespace fsatutils;

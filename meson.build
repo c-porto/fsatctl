@@ -21,12 +21,14 @@ zmq = dependency('libzmq')
 
 nlohmann_json = dependency('nlohmann_json')
 
+fsatutils = dependency('fsatutils')
+
 fsatctl_deps += libiio
 fsatctl_deps += zmq
 fsatctl_deps += nlohmann_json
+fsatctl_deps += fsatutils
 
 subdir('src')
-subdir('utils')
 
 c_args = [
   '-Wno-unused-parameter',
