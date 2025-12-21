@@ -49,7 +49,7 @@ int main(int argc, char **argv) {
       exit(1);
     }
   } else if (fsatctl::cli_args.cmd == fsatctl::args::COMMAND) {
-    if (engine_client.sendCommand(fsatctl::cli_args.req.name,
+    if (!engine_client.sendCommand(fsatctl::cli_args.req.name,
                                   fsatctl::cli_args.req)) {
       logs::log(ERR, "Failed to send command to service [%s]! Terminating...\n",
                 fsatctl::cli_args.req.name.c_str());
