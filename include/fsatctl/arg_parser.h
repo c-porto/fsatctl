@@ -21,6 +21,7 @@ inline std::vector<std::string> split(const std::string &s, char delimiter) {
 struct args {
   enum { NONE, DISCOVER, COMMAND } cmd{NONE};
   fsatutils::zmq::Client::CommandRequest req;
+  std::string service;
 };
 
 inline args cli_args;
@@ -56,13 +57,18 @@ static int command_parser(int key, char *arg, argp_state *state) {
 
   switch (key) {
     case 's':
-      cli->req.name = arg;
+      cli->service = arg;
       break;
     case 'a': {
       auto splited_arg = split(arg, ':');
       cli->req.args.push_back({splited_arg[0], splited_arg[1]});
       break;
     }
+    case ARGP_KEY_ARG:
+      if (arg != nullptr) {
+        cli->req.name = arg;
+      }
+      break;
     case ARGP_KEY_END:
       return 0;
     default:
@@ -98,14 +104,16 @@ get_fsatctl_subcommands() {
       "command",
       "Sends a command to service registered on Engine",
       command_parser,
-      "",
+      "COMMAND [COMMAND OPTS]",
       &cli_args};
 
   command.sub_argp.options = command_opt;
 
-  cmds.push_back(discover);
-  cmds.push_back(list);
   cmds.push_back(command);
+
+  cmds.push_back(discover);
+
+  cmds.push_back(list);
 
   return cmds;
 }
