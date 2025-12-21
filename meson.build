@@ -1,16 +1,40 @@
 project(
   'fsatctl',
   'cpp',
-  version: '0.2.1',
+  version: '1.0',
   default_options: [
     'warning_level=3',
     'cpp_std=c++20',
     'optimization=3',
-    'buildtype=debug',
+    'buildtype=release',
   ],
 )
 
-fsatctl_depencies = []
+fsatctl_deps = []
+fsatctl_srcs = []
+
+fsatctl_inc = include_directories('include')
+
+libiio = dependency('libiio')
+
+fsatutils = dependency('fsatutils')
+
+fsatctl_deps += libiio
+fsatctl_deps += fsatutils
+
+subdir('src')
+
+c_args = [
+  '-Wno-unused-parameter',
+  '-Wno-unused-value',
+  '-Wno-missing-field-initializers',
+  '-Wno-narrowing',
+  '-Wno-pointer-arith',
+  '-Wshadow',
+  '-Wcast-align',
+  '-Wwrite-strings',
+]
+
 
 add_project_arguments(
   [
@@ -23,30 +47,28 @@ add_project_arguments(
   language: 'cpp',
 )
 
-sources = files(
-  'src/main.cpp',
-  'src/service.cpp',
-  'src/arg_parser.cpp',
+py = find_program('python3')
+
+version_header_path = meson.current_build_dir() / 'version.hpp'
+
+version_hpp = custom_target(
+  'version_hpp',
+  output: 'version.hpp',
+  input: 'scripts/gen_versioning.py',
+  command: [
+    py,
+    '@INPUT@',
+    version_header_path,
+    meson.project_version(),
+  ],
+  build_by_default: true,
 )
-
-inc_dir = include_directories('include')
-
-json = dependency('nlohmann_json')
-
-fsatctl_depencies += json
 
 bin = executable(
-  'fsatctl',
-  sources: sources,
-  include_directories: inc_dir,
-  dependencies: fsatctl_depencies,
-  install: true
+  meson.project_name(),
+  sources: [fsatctl_srcs, version_hpp],
+  include_directories: fsatctl_inc,
+  dependencies: fsatctl_deps,
+  c_args: c_args,
+  install: true,
 )
-
-inst_srcs = get_option('install_src')
-inst_srcs_dir = get_option('src_install_dir')
-
-if inst_srcs
-  install_subdir('include', install_dir: inst_srcs_dir)
-  install_subdir('src', install_dir: inst_srcs_dir)
-endif
