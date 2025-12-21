@@ -13,7 +13,6 @@ class Client {
  public:
   struct CommandArg {
     std::string name;
-    std::string type;
     std::string value;
   };
 
@@ -25,8 +24,9 @@ class Client {
   Client(std::string host);
   ~Client();
 
-  bool sendCommand(CommandRequest &req);
-  std::optional<std::string> sendDiscover();
+  bool sendCommand(std::string_view service, Client::CommandRequest &req);
+  bool sendDiscover();
+  bool recvAndLogResponses();
 
  private:
   class impl;
