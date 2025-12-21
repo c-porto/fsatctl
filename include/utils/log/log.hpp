@@ -9,10 +9,10 @@
 enum LogLevel {
   NONE = -1,
   LOG = 0,
+  DEBUG,
   INFO,
   WARN,
   ERR,
-  DEBUG,
 };
 
 namespace logs {
@@ -22,6 +22,7 @@ inline bool disableJournal = false;
 inline bool disableFileLogs = false;
 inline bool coloredLogs = true;
 inline std::recursive_mutex logMutex;
+inline LogLevel global_log_level = DEBUG;
 
 void init(std::string logDir);
 void log(const LogLevel level, std::string str);
@@ -31,6 +32,9 @@ inline void log(const LogLevel level, const char* fmt, ...) {
   std::string logMsg = "";
   char* allocFmt;
   va_list args;
+
+  if (level < global_log_level)
+      return;
 
   va_start(args, fmt);
 

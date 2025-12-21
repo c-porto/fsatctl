@@ -15,6 +15,8 @@ void logs::log(const LogLevel level, std::string str) {
   std::string coloredStr = str;
   std::string out = str;
 
+  if (level < logs::global_log_level) return;
+
   switch (level) {
     case LOG:
       out = "[LOG] " + str;
