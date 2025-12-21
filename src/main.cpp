@@ -7,7 +7,7 @@
 using namespace fsatutils;
 
 int main(int argc, char **argv) {
-  logs::global_log_level = INFO;
+  logs::global_log_level = DEBUG;
   logs::coloredLogs = false;
   logs::disableFileLogs = true;
 

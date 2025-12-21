@@ -93,6 +93,8 @@ bool Client::impl::sendCommand(std::string_view service,
 
   std::string payload = command.dump();
 
+  logs::log(DEBUG, "Command Payload: %s\n", payload.c_str());
+
   CommandMsgHeader header = {.version = 1, .proto = MessageProtocol::JSON};
 
   if (zmq_send(engine_.pub, service.data(), service.size(), ZMQ_SNDMORE) < 0) {
