@@ -1,7 +1,7 @@
 project(
   'fsatctl',
   'cpp',
-  version: '0.2.10',
+  version: '0.3',
   default_options: [
     'warning_level=3',
     'cpp_std=c++20',
@@ -17,15 +17,9 @@ fsatctl_inc = include_directories('include')
 
 libiio = dependency('libiio')
 
-zmq = dependency('libzmq')
-
-nlohmann_json = dependency('nlohmann_json')
-
 fsatutils = dependency('fsatutils')
 
 fsatctl_deps += libiio
-fsatctl_deps += zmq
-fsatctl_deps += nlohmann_json
 fsatctl_deps += fsatutils
 
 subdir('src')
