@@ -1,8 +1,59 @@
+#include <fsatctl/arg_parser.h>
+
 #include <utils/cli/arg_handler.hpp>
 #include <utils/log/log.hpp>
+#include <version.hpp>
 
-int main(int argc, char** argv) {
+using namespace fsatutils;
+
+int main(int argc, char **argv) {
   logs::global_log_level = INFO;
-  logs::coloredLogs = true;
+  logs::coloredLogs = false;
   logs::disableFileLogs = true;
+
+  ArgpHandler::Config config{};
+
+  config.program_name = "fsatctl";
+  config.doc = "FlatSat2 command line test suite control";
+  config.flags = 0;
+  config.parser = nullptr;
+  config.program_version = PROJECT_VERSION;
+
+  ArgpHandler handler(config);
+
+  auto cmds = fsatctl::get_fsatctl_subcommands();
+
+  for (auto &cmd : cmds) {
+    handler.register_subcommand(cmd);
+  }
+
+  if (handler.run_with_subcommands(argc, argv) != 0) {
+    logs::log(ERR, "Failed to parse command line options! Terminating...\n");
+    exit(1);
+  }
+
+  if (fsatctl::cli_args.cmd == fsatctl::args::NONE) {
+    exit(1);
+  }
+
+  zmq::Client engine_client{"0.0.0.0"};
+
+  if (fsatctl::cli_args.cmd == fsatctl::args::DISCOVER) {
+    if (engine_client.sendDiscover() != 0) {
+      logs::log(ERR, "Failed to send discover message! Terminating...\n");
+      exit(1);
+    }
+
+    if (engine_client.recvAndLogResponses()) {
+      logs::log(ERR, "Failed to receive discover messages! Terminating...\n");
+      exit(1);
+    }
+  } else if (fsatctl::cli_args.cmd == fsatctl::args::COMMAND) {
+    if (engine_client.sendCommand(fsatctl::cli_args.req.name,
+                                  fsatctl::cli_args.req) != 0) {
+      logs::log(ERR, "Failed to send command to service [%s]! Terminating...\n",
+                fsatctl::cli_args.req.name.c_str());
+      exit(1);
+    }
+  }
 }
